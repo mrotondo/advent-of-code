@@ -10,48 +10,43 @@ defmodule ElixirAoc.Y2026.D04 do
   end
 
   def part_1(input) do
-    for barcode <- input do
-      minimum_instruction_length(barcode)
-    end
-    |> Enum.sum()
-  end
-
-  def minimum_instruction_length(barcode) do
-    Enum.find(1..length(barcode), fn n ->
-      chunks = barcode |> Enum.chunk_every(n)
-
-      Enum.reduce_while(tl(chunks), hd(chunks), &reduce_chunk/2)
-      |> Enum.member?("!")
-      |> Kernel.not()
-    end)
-  end
-
-  defp reduce_chunk(chunk, pattern) do
-    match = check_chunk(chunk, pattern)
-
-    case Enum.member?(match, "!") do
-      true ->
-        {:halt, match}
-
-      false ->
-        {:cont, match}
-    end
-  end
-
-  defp check_chunk(chunk, pattern) do
-    for {existing, i} <- pattern |> Enum.with_index() do
-      case {existing, Enum.at(chunk, i, "?")} do
-        {x, "?"} -> x
-        {"?", x} -> x
-        {x, x} -> x
-        _ -> "!"
-      end
-    end
+    Enum.sum_by(input, &minimum_instruction_length/1)
   end
 
   def part_2(input) do
     input
-    |> Enum.reduce(&Enum.concat(&2, &1))
+    |> Enum.concat()
     |> minimum_instruction_length()
   end
+
+  def minimum_instruction_length(barcode) do
+    Enum.find(1..length(barcode), fn n ->
+      chunks = barcode |> Enum.chunk_every(n, n, Stream.cycle(["?"]))
+
+      merged_chunk =
+        Enum.reduce_while(tl(chunks), hd(chunks), &reduce_chunk/2)
+
+      "!" not in merged_chunk
+    end)
+  end
+
+  defp reduce_chunk(chunk, pattern) do
+    merged = merge_chunk(chunk, pattern)
+
+    if Enum.member?(merged, "!") do
+      {:halt, merged}
+    else
+      {:cont, merged}
+    end
+  end
+
+  # Requires that chunk & pattern are the same length. This is achieved by Enum.chunk_every/4 above
+  defp merge_chunk(chunk, pattern) do
+    Enum.zip_with([chunk, pattern], &merge_instruction/1)
+  end
+
+  defp merge_instruction([x, "?"]), do: x
+  defp merge_instruction(["?", x]), do: x
+  defp merge_instruction([x, x]), do: x
+  defp merge_instruction([_x, _y]), do: "!"
 end
