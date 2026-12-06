@@ -18,12 +18,24 @@ defmodule ElixirAoc.Y2026.D04 do
 
   def minimum_instruction_length(barcode) do
     Enum.find(1..length(barcode), fn n ->
-      barcode
-      |> Enum.chunk_every(n)
-      |> Enum.reduce(&check_chunk/2)
-      |> Enum.any?(fn x -> x == "!" end)
+      chunks = barcode |> Enum.chunk_every(n)
+
+      Enum.reduce_while(tl(chunks), hd(chunks), &reduce_chunk/2)
+      |> Enum.member?("!")
       |> Kernel.not()
     end)
+  end
+
+  defp reduce_chunk(chunk, pattern) do
+    match = check_chunk(chunk, pattern)
+
+    case Enum.member?(match, "!") do
+      true ->
+        {:halt, match}
+
+      false ->
+        {:cont, match}
+    end
   end
 
   defp check_chunk(chunk, pattern) do
