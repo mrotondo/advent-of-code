@@ -38,65 +38,37 @@ defmodule ElixirAoc.Y2026.D03 do
       for first_vertex = %Vector2{x: x, y: y} <- vertex_positions,
           x < grid.size.x - 1,
           y < grid.size.y - 1 do
-        count_squares_with_first_vertex(grid, first_vertex, count_rotations)
+        count_squares_with_first_vertex(vertex_positions, first_vertex, count_rotations)
       end
 
     Enum.sum(counts)
   end
 
-  defp count_squares_with_first_vertex(grid, first_vertex, count_rotations) do
-    squares_with_side_lengths =
-      for side_length <- 1..grid.size.x do
-        count_squares_with_first_vertex_and_side_length(
-          grid,
-          first_vertex,
-          side_length,
-          count_rotations
-        )
+  defp count_squares_with_first_vertex(vertex_positions, first_vertex, count_rotations) do
+    second_vertices =
+      case count_rotations do
+        false ->
+          Enum.filter(vertex_positions, fn %Vector2{x: x, y: y} ->
+            x > first_vertex.x and y == first_vertex.y
+          end)
+
+        true ->
+          Enum.filter(vertex_positions, fn %Vector2{x: x, y: y} ->
+            x > first_vertex.x and y >= first_vertex.y and
+              not (x == first_vertex.x and y == first_vertex.y)
+          end)
       end
 
-    Enum.sum(squares_with_side_lengths)
+    Enum.count(second_vertices, fn second_vertex ->
+      is_square(vertex_positions, first_vertex, second_vertex)
+    end)
   end
 
-  defp count_squares_with_first_vertex_and_side_length(
-         grid,
-         first_vertex,
-         side_length,
-         count_rotations
-       ) do
-    rotation_amounts =
-      case count_rotations do
-        false -> [0]
-        true -> 0..(side_length - 1)
-      end
-
-    square_checks =
-      for rotation_amount <- rotation_amounts do
-        corners = [
-          first_vertex,
-          Vector2.add(first_vertex, %Vector2{
-            x: side_length - rotation_amount,
-            y: rotation_amount
-          }),
-          Vector2.add(first_vertex, %Vector2{
-            x: side_length - rotation_amount,
-            y: rotation_amount
-          }),
-          Vector2.add(first_vertex, %Vector2{
-            x: side_length - rotation_amount * 2,
-            y: side_length
-          }),
-          Vector2.add(first_vertex, %Vector2{
-            x: -rotation_amount,
-            y: side_length - rotation_amount
-          })
-        ]
-
-        corner_cells = Enum.map(corners, fn p -> Grid.at(grid, p, ".") end)
-
-        Enum.all?(corner_cells, fn x -> x == "#" end)
-      end
-
-    Enum.count(square_checks, fn x -> x end)
+  defp is_square(vertex_positions, first_vertex, second_vertex) do
+    first_edge = Vector2.subtract(second_vertex, first_vertex)
+    third_vertex = Vector2.add(second_vertex, %Vector2{x: -first_edge.y, y: first_edge.x})
+    fourth_vertex = Vector2.add(third_vertex, %Vector2{x: -first_edge.x, y: -first_edge.y})
+    vertices_to_check = [third_vertex, fourth_vertex]
+    Enum.all?(vertices_to_check, &Enum.member?(vertex_positions, &1))
   end
 end
