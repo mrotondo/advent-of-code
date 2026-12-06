@@ -34,12 +34,16 @@ defmodule ElixirAoc.Y2026.D03 do
 
     vertex_positions = Enum.filter(all_positions, fn p -> Grid.at(grid, p) == "#" end)
 
-    counts =
+    tasks =
       for first_vertex = %Vector2{x: x, y: y} <- vertex_positions,
           x < grid.size.x - 1,
           y < grid.size.y - 1 do
-        count_squares_with_first_vertex(vertex_positions, first_vertex, count_rotations)
+        Task.async(fn ->
+          count_squares_with_first_vertex(vertex_positions, first_vertex, count_rotations)
+        end)
       end
+
+    counts = Task.await_many(tasks)
 
     Enum.sum(counts)
   end
