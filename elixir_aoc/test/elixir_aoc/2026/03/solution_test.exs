@@ -1,7 +1,6 @@
 defmodule ElixirAoc.Y2026.D03Test do
-  use ExUnit.Case
+  use ExUnit.Case, async: true
   alias ElixirAoc.Y2026.D03
-  alias ElixirAoc.Grid
 
   test "part 1: 1-square inputs" do
     inputs = [
@@ -36,9 +35,7 @@ defmodule ElixirAoc.Y2026.D03Test do
     ]
 
     for input <- inputs do
-      grid = Grid.from_string(input)
-
-      assert D03.part_1(grid) == 1
+      assert D03.part_1(input) == 1
     end
   end
 
@@ -76,9 +73,7 @@ defmodule ElixirAoc.Y2026.D03Test do
     ]
 
     for input <- inputs do
-      grid = Grid.from_string(input)
-
-      assert D03.part_1(grid) == 2
+      assert D03.part_1(input) == 2
     end
   end
 
@@ -91,9 +86,7 @@ defmodule ElixirAoc.Y2026.D03Test do
     #.#.#
     """
 
-    grid = Grid.from_string(input)
-
-    assert D03.part_1(grid) == 5
+    assert D03.part_1(input) == 5
   end
 
   test "part 1: 30-square input" do
@@ -105,9 +98,7 @@ defmodule ElixirAoc.Y2026.D03Test do
     #####
     """
 
-    grid = Grid.from_string(input)
-
-    assert D03.part_1(grid) == 30
+    assert D03.part_1(input) == 30
   end
 
   test "part 2: 1-square inputs" do
@@ -145,9 +136,7 @@ defmodule ElixirAoc.Y2026.D03Test do
     ]
 
     for input <- inputs do
-      grid = Grid.from_string(input)
-
-      assert D03.part_2(grid) == 1
+      assert D03.part_2(input) == 1
     end
   end
 
@@ -174,9 +163,7 @@ defmodule ElixirAoc.Y2026.D03Test do
     ]
 
     for input <- inputs do
-      grid = Grid.from_string(input)
-
-      assert D03.part_2(grid) == 6
+      assert D03.part_2(input) == 6
     end
   end
 
@@ -189,9 +176,7 @@ defmodule ElixirAoc.Y2026.D03Test do
     .##.#
     """
 
-    grid = Grid.from_string(input)
-
-    assert D03.part_2(grid) == 5
+    assert D03.part_2(input) == 5
   end
 
   test "part 2: 196-square input" do
@@ -205,8 +190,6 @@ defmodule ElixirAoc.Y2026.D03Test do
     #######
     """
 
-    grid = Grid.from_string(input)
-
-    assert D03.part_2(grid) == 196
+    assert D03.part_2(input) == 196
   end
 end
