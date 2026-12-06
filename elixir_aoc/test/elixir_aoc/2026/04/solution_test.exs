@@ -15,14 +15,14 @@ defmodule ElixirAoc.Y2026.D04Test do
     @input input
     @correct_answer correct_answer
 
+    @tag input: @input
     test "minimum_instruction_length(#{@input})" do
       instruction_length =
         @input
         |> String.graphemes()
         |> D04.minimum_instruction_length()
 
-      assert instruction_length == @correct_answer,
-             "failed: Answer was #{instruction_length} when it should have been #{@correct_answer}"
+      assert instruction_length == @correct_answer
     end
   end
 end

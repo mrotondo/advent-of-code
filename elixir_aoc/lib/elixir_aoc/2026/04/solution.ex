@@ -21,20 +21,16 @@ defmodule ElixirAoc.Y2026.D04 do
 
   def minimum_instruction_length(barcode) do
     Enum.find(1..length(barcode), fn n ->
-      chunks = barcode |> Enum.chunk_every(n, n, Stream.cycle(["?"]))
-
-      merged_chunk =
-        Enum.reduce_while(tl(chunks), hd(chunks), &reduce_chunk/2)
-
-      "!" not in merged_chunk
+      [first | rest] = barcode |> Enum.chunk_every(n, n, Stream.cycle(["?"]))
+      Enum.reduce_while(rest, first, &reduce_chunk/2) != :conflict
     end)
   end
 
   defp reduce_chunk(chunk, pattern) do
     merged = merge_chunk(chunk, pattern)
 
-    if Enum.member?(merged, "!") do
-      {:halt, merged}
+    if "!" in merged do
+      {:halt, :conflict}
     else
       {:cont, merged}
     end
@@ -42,11 +38,11 @@ defmodule ElixirAoc.Y2026.D04 do
 
   # Requires that chunk & pattern are the same length. This is achieved by Enum.chunk_every/4 above
   defp merge_chunk(chunk, pattern) do
-    Enum.zip_with([chunk, pattern], &merge_instruction/1)
+    Enum.zip_with(chunk, pattern, &merge_instruction/2)
   end
 
-  defp merge_instruction([x, "?"]), do: x
-  defp merge_instruction(["?", x]), do: x
-  defp merge_instruction([x, x]), do: x
-  defp merge_instruction([_x, _y]), do: "!"
+  defp merge_instruction(x, "?"), do: x
+  defp merge_instruction("?", x), do: x
+  defp merge_instruction(x, x), do: x
+  defp merge_instruction(_x, _y), do: "!"
 end
