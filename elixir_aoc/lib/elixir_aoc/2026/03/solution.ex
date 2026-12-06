@@ -27,14 +27,18 @@ defmodule ElixirAoc.Y2026.D03 do
   end
 
   defp count_squares(grid, count_rotations) do
-    counts =
-      for x <- 0..(grid.size.x - 2), y <- 0..(grid.size.y - 2) do
-        first_vertex = %Vector2{x: x, y: y}
+    all_positions =
+      for x <- 0..(grid.size.x - 1), y <- 0..(grid.size.y - 1) do
+        %Vector2{x: x, y: y}
+      end
 
-        case Grid.at(grid, first_vertex, ".") do
-          "." -> 0
-          "#" -> count_squares_with_first_vertex(grid, first_vertex, count_rotations)
-        end
+    vertex_positions = Enum.filter(all_positions, fn p -> Grid.at(grid, p) == "#" end)
+
+    counts =
+      for first_vertex = %Vector2{x: x, y: y} <- vertex_positions,
+          x < grid.size.x - 1,
+          y < grid.size.y - 1 do
+        count_squares_with_first_vertex(grid, first_vertex, count_rotations)
       end
 
     Enum.sum(counts)
