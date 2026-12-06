@@ -28,11 +28,11 @@ defmodule ElixirAoc.Y2026.D04 do
 
   defp check_chunk(chunk, pattern) do
     for {existing, i} <- pattern |> Enum.with_index() do
-      case {_existing, _new} = {existing, Enum.at(chunk, i, "?")} do
+      case {existing, Enum.at(chunk, i, "?")} do
         {x, "?"} -> x
         {"?", x} -> x
         {x, x} -> x
-        {_x, _y} -> "!"
+        _ -> "!"
       end
     end
   end
