@@ -14,6 +14,8 @@ defmodule ElixirAoc.Grid do
     %Grid{cells: cells, size: size}
   end
 
+  def at(%Grid{cells: _cells}, %Vector2{x: x, y: y}, default) when x < 0 or y < 0, do: default
+
   def at(%Grid{cells: cells}, %Vector2{x: x, y: y}, default) do
     cells |> Enum.at(y, []) |> Enum.at(x, default)
   end
