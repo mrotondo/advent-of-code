@@ -8,6 +8,12 @@ defmodule ElixirAoc.Y2026.D05Test do
     assert D05.part_1(input) == 4268
   end
 
+  test "part 2" do
+    input = "[9] [*9] [/2] [1->9] [oct] [bksp]"
+
+    assert D05.part_2(input) == 35_332_647
+  end
+
   test "append" do
     assert D05.press_button({:append, 3}, 0) == 3
     assert D05.press_button({:append, 3}, 3) == 33
