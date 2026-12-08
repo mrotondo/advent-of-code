@@ -77,13 +77,13 @@ defmodule ElixirAoc.Y2026.D05 do
     |> String.to_integer()
   end
 
-  def press_button({:oct}, value) do
+  def press_button(:oct, value) do
     value
     |> Integer.to_string(8)
     |> String.to_integer()
   end
 
-  def press_button({:bksp}, value) do
+  def press_button(:bksp, value) do
     div(value, 10)
   end
 
@@ -94,26 +94,12 @@ defmodule ElixirAoc.Y2026.D05 do
     |> Enum.map(&parse_button/1)
   end
 
-  def parse_button(button) do
-    cond do
-      captures = Regex.run(~r/^([[:digit:]])$/, button, capture: :all_but_first) ->
-        [digit] = captures
-        {:append, String.to_integer(digit)}
+  def parse_button(<<digit>>), do: {:append, char_to_int(digit)}
+  def parse_button("*" <> digit), do: {:multiply, String.to_integer(digit)}
+  def parse_button("/" <> digit), do: {:divide, String.to_integer(digit)}
+  def parse_button(<<from, "->", to>>), do: {:replace, char_to_int(from), char_to_int(to)}
+  def parse_button("oct"), do: :oct
+  def parse_button("bksp"), do: :bksp
 
-      captures = Regex.run(~r/^\*([[:digit:]])$/, button, capture: :all_but_first) ->
-        [digit] = captures
-        {:multiply, String.to_integer(digit)}
-
-      captures = Regex.run(~r/^\/([[:digit:]])$/, button, capture: :all_but_first) ->
-        [digit] = captures
-        {:divide, String.to_integer(digit)}
-
-      captures = Regex.run(~r/^([[:digit:]])->([[:digit:]])$/, button, capture: :all_but_first) ->
-        [from, to] = captures
-        {:replace, String.to_integer(from), String.to_integer(to)}
-
-      true ->
-        {String.to_atom(button)}
-    end
-  end
+  defp char_to_int(digit_char), do: digit_char - ?0
 end

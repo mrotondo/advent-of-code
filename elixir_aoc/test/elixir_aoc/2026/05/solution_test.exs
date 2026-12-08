@@ -35,14 +35,14 @@ defmodule ElixirAoc.Y2026.D05Test do
   end
 
   test "oct" do
-    assert D05.press_button({:oct}, 123) == 173
-    assert D05.press_button({:oct}, 173) == 255
+    assert D05.press_button(:oct, 123) == 173
+    assert D05.press_button(:oct, 173) == 255
   end
 
   test "bksp" do
-    assert D05.press_button({:bksp}, 26) == 2
-    assert D05.press_button({:bksp}, 2) == 0
-    assert D05.press_button({:bksp}, 0) == 0
+    assert D05.press_button(:bksp, 26) == 2
+    assert D05.press_button(:bksp, 2) == 0
+    assert D05.press_button(:bksp, 0) == 0
   end
 
   test "parse_buttons" do
@@ -51,8 +51,8 @@ defmodule ElixirAoc.Y2026.D05Test do
              {:multiply, 9},
              {:divide, 2},
              {:replace, 1, 9},
-             {:oct},
-             {:bksp}
+             :oct,
+             :bksp
            ]
   end
 
@@ -74,11 +74,11 @@ defmodule ElixirAoc.Y2026.D05Test do
     end
 
     test "oct" do
-      assert D05.parse_button("oct") == {:oct}
+      assert D05.parse_button("oct") == :oct
     end
 
     test "bksp" do
-      assert D05.parse_button("bksp") == {:bksp}
+      assert D05.parse_button("bksp") == :bksp
     end
   end
 end
