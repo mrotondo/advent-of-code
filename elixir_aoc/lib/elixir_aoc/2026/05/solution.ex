@@ -1,6 +1,8 @@
 defmodule ElixirAoc.Y2026.D05 do
   alias ElixirAoc.Loader
 
+  @max_value 9999
+
   def run do
     input =
       System.argv() |> Loader.input_arg() |> File.read!()
@@ -13,14 +15,14 @@ defmodule ElixirAoc.Y2026.D05 do
     input
     |> parse_buttons()
     |> press_all_buttons_n_times(0, 3)
-    |> MapSet.new()
+    |> Enum.uniq()
     |> Enum.sum()
   end
 
   def part_2(input) do
     input
     |> parse_buttons()
-    |> press_all_buttons_exhaustively([0], MapSet.new())
+    |> press_all_buttons_exhaustively(:queue.from_list([0]), MapSet.new())
     |> Enum.sum()
   end
 
@@ -37,16 +39,22 @@ defmodule ElixirAoc.Y2026.D05 do
   def press_all_buttons_exhaustively(_, [], seen_values), do: seen_values
 
   def press_all_buttons_exhaustively(buttons, value_queue, seen_values) do
-    [value | rest] = value_queue
+    {value, rest_of_queue} = :queue.out(value_queue)
 
-    generated_values =
-      buttons
-      |> Enum.map(&press_button(&1, value))
-      |> Enum.filter(fn x -> x not in seen_values and x <= 9999 end)
+    case value do
+      :empty ->
+        seen_values
 
-    new_value_queue = Enum.concat(rest, generated_values)
-    new_seen_values = MapSet.union(seen_values, MapSet.new([value | generated_values]))
-    press_all_buttons_exhaustively(buttons, new_value_queue, new_seen_values)
+      {:value, x} ->
+        generated_values =
+          buttons
+          |> Enum.map(&press_button(&1, x))
+          |> Enum.filter(fn x -> x not in seen_values and x <= @max_value end)
+
+        new_value_queue = :queue.join(rest_of_queue, :queue.from_list(generated_values))
+        new_seen_values = MapSet.union(seen_values, MapSet.new([x | generated_values]))
+        press_all_buttons_exhaustively(buttons, new_value_queue, new_seen_values)
+    end
   end
 
   def press_button({:append, operand}, value) do
