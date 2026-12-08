@@ -36,23 +36,19 @@ defmodule ElixirAoc.Y2026.D05 do
     end)
   end
 
-  def press_all_buttons_exhaustively(_, [], seen_values), do: seen_values
-
   def press_all_buttons_exhaustively(buttons, value_queue, seen_values) do
-    {value, rest_of_queue} = :queue.out(value_queue)
-
-    case value do
-      :empty ->
+    case :queue.out(value_queue) do
+      {:empty, _} ->
         seen_values
 
-      {:value, x} ->
+      {{:value, value}, rest_of_queue} ->
         generated_values =
           buttons
-          |> Enum.map(&press_button(&1, x))
+          |> Enum.map(&press_button(&1, value))
           |> Enum.filter(fn x -> x not in seen_values and x <= @max_value end)
 
         new_value_queue = :queue.join(rest_of_queue, :queue.from_list(generated_values))
-        new_seen_values = MapSet.union(seen_values, MapSet.new([x | generated_values]))
+        new_seen_values = MapSet.union(seen_values, MapSet.new([value | generated_values]))
         press_all_buttons_exhaustively(buttons, new_value_queue, new_seen_values)
     end
   end
