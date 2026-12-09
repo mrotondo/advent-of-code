@@ -1,0 +1,67 @@
+defmodule ElixirAoc.Y2026.D06Test do
+  use ExUnit.Case, async: true
+  alias ElixirAoc.Y2026.D06
+
+  test "part 1" do
+    input = """
+    7-8
+    6-9,8
+    1-4,6
+    5-7,6,2
+    9-2,4
+    3-1
+    8-3
+    """
+
+    assert D06.part_1(input) == 6
+  end
+
+  test "corners" do
+    neighbor_map = %{
+      1 => MapSet.new([3, 4, 6]),
+      2 => MapSet.new([5, 9]),
+      3 => MapSet.new([1, 8]),
+      4 => MapSet.new([1, 9]),
+      5 => MapSet.new([2, 6, 7]),
+      6 => MapSet.new([1, 5, 8, 9]),
+      7 => MapSet.new([5, 8]),
+      8 => MapSet.new([3, 6, 7]),
+      9 => MapSet.new([2, 4, 6])
+    }
+
+    expected_output = %{
+      2 => MapSet.new([5, 9]),
+      3 => MapSet.new([1, 8]),
+      4 => MapSet.new([1, 9]),
+      7 => MapSet.new([5, 8])
+    }
+
+    assert D06.corners(neighbor_map) == expected_output
+  end
+
+  test "parse_neighbors" do
+    input = """
+    7-8
+    6-9,8
+    1-4,6
+    5-7,6,2
+    9-2,4
+    3-1
+    8-3
+    """
+
+    expected_output = %{
+      1 => MapSet.new([3, 4, 6]),
+      2 => MapSet.new([5, 9]),
+      3 => MapSet.new([1, 8]),
+      4 => MapSet.new([1, 9]),
+      5 => MapSet.new([2, 6, 7]),
+      6 => MapSet.new([1, 5, 8, 9]),
+      7 => MapSet.new([5, 8]),
+      8 => MapSet.new([3, 6, 7]),
+      9 => MapSet.new([2, 4, 6])
+    }
+
+    assert D06.parse_neighbors(input) == expected_output
+  end
+end
