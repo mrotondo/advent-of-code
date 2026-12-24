@@ -3,35 +3,25 @@ defmodule ElixirAoc.Y2026.D06Test do
   alias ElixirAoc.Y2026.D06
   alias ElixirAoc.Vector2
 
-  test "find_center" do
-    input = """
-    7-8
-    6-9,8
-    1-4,6
-    5-7,6,2
-    9-2,4
-    3-1
-    8-3
-    """
+  @input """
+  7-8
+  6-9,8
+  1-4,6
+  5-7,6,2
+  9-2,4
+  3-1
+  8-3
+  """
 
-    neighbor_map = D06.parse_neighbors(input)
+  test "find_center" do
+    neighbor_map = D06.parse_neighbors(@input)
     {coordinate_map, grid_size} = D06.assign_coordinates(neighbor_map)
 
     assert D06.find_center(coordinate_map, grid_size) == 6
   end
 
   test "transform_coordinates" do
-    input = """
-    7-8
-    6-9,8
-    1-4,6
-    5-7,6,2
-    9-2,4
-    3-1
-    8-3
-    """
-
-    neighbor_map = D06.parse_neighbors(input)
+    neighbor_map = D06.parse_neighbors(@input)
     {coordinate_map, grid_size} = D06.assign_coordinates(neighbor_map)
 
     pins = %{
@@ -65,16 +55,6 @@ defmodule ElixirAoc.Y2026.D06Test do
   end
 
   test "parse_neighbors" do
-    input = """
-    7-8
-    6-9,8
-    1-4,6
-    5-7,6,2
-    9-2,4
-    3-1
-    8-3
-    """
-
     expected_output = %{
       1 => MapSet.new([3, 4, 6]),
       2 => MapSet.new([5, 9]),
@@ -87,6 +67,6 @@ defmodule ElixirAoc.Y2026.D06Test do
       9 => MapSet.new([2, 4, 6])
     }
 
-    assert D06.parse_neighbors(input) == expected_output
+    assert D06.parse_neighbors(@input) == expected_output
   end
 end

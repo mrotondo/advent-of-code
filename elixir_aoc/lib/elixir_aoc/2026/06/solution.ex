@@ -131,29 +131,27 @@ defmodule ElixirAoc.Y2026.D06 do
 
   def sweep_edge_coordinates(
         neighbor_map,
-        coordinate_map_so_far,
+        coordinate_map,
         node_queue,
         coordinate_increment
       ) do
     case :queue.out(node_queue) do
-      {{:value, node}, rest_of_queue} ->
-        node_coordinates = Map.fetch!(coordinate_map_so_far, node)
+      {:empty, _} ->
+        coordinate_map
 
-        neighbors = Map.get(neighbor_map, node)
+      {{:value, node}, rest_of_queue} ->
+        neighbors = Map.fetch!(neighbor_map, node)
 
         {new_coordinate_map, new_node_queue} =
-          case only_node_without_coordinates(coordinate_map_so_far, neighbors) do
+          case only_node_without_coordinates(neighbors, coordinate_map) do
             nil ->
-              {coordinate_map_so_far, rest_of_queue}
+              # hit the far edge of the grid, nothing to enqueue
+              {coordinate_map, rest_of_queue}
 
-            next ->
+            next_node ->
               {
-                Map.put_new(
-                  coordinate_map_so_far,
-                  next,
-                  Vector2.add(node_coordinates, coordinate_increment)
-                ),
-                :queue.in(next, rest_of_queue)
+                add_neighbor_coordinates(coordinate_map, node, next_node, coordinate_increment),
+                :queue.in(next_node, rest_of_queue)
               }
           end
 
@@ -163,42 +161,45 @@ defmodule ElixirAoc.Y2026.D06 do
           new_node_queue,
           coordinate_increment
         )
-
-      {:empty, _} ->
-        coordinate_map_so_far
     end
   end
 
   def assign_edge_coordinates(neighbor_map, coordinate_map, current, coordinate_increment) do
-    current_coordinate = Map.get(coordinate_map, current)
-
-    if !current_coordinate do
-      raise("Tried to continue edge assignment from node #{current} without coordinate")
-    end
-
-    edge_neighbors =
+    next_edge_node =
       neighbor_map
-      |> Map.get(current)
-      |> MapSet.to_list()
+      |> Map.fetch!(current)
       |> Enum.filter(fn neighbor -> MapSet.size(Map.get(neighbor_map, neighbor)) in 2..3 end)
-
-    next = only_node_without_coordinates(coordinate_map, edge_neighbors)
+      |> only_node_without_coordinates(coordinate_map)
 
     new_coordinate_map =
-      Map.put_new(coordinate_map, next, Vector2.add(current_coordinate, coordinate_increment))
+      add_neighbor_coordinates(coordinate_map, current, next_edge_node, coordinate_increment)
 
-    case MapSet.size(Map.get(neighbor_map, next)) do
+    case MapSet.size(Map.fetch!(neighbor_map, next_edge_node)) do
       2 ->
-        # reached a corner, return the edge
+        # reached a corner, stop & return the edge
         new_coordinate_map
 
       3 ->
         # proceed along the edge
-        assign_edge_coordinates(neighbor_map, new_coordinate_map, next, coordinate_increment)
+        assign_edge_coordinates(
+          neighbor_map,
+          new_coordinate_map,
+          next_edge_node,
+          coordinate_increment
+        )
     end
   end
 
-  def only_node_without_coordinates(coordinate_map, nodes) do
+  defp add_neighbor_coordinates(coordinate_map, node, neighbor, coordinate_increment) do
+    neighbor_coordinates =
+      coordinate_map
+      |> Map.fetch!(node)
+      |> Vector2.add(coordinate_increment)
+
+    Map.put_new(coordinate_map, neighbor, neighbor_coordinates)
+  end
+
+  def only_node_without_coordinates(nodes, coordinate_map) do
     case Enum.reject(nodes, fn n -> Map.has_key?(coordinate_map, n) end) do
       [] ->
         nil
@@ -231,12 +232,6 @@ defmodule ElixirAoc.Y2026.D06 do
   end
 
   defp connect(neighbor_map, from, to) do
-    {_, updated_neighbor_map} =
-      Map.get_and_update(neighbor_map, from, &add_neighbor(&1, to))
-
-    updated_neighbor_map
+    Map.update(neighbor_map, from, MapSet.new([to]), fn neighbors -> MapSet.put(neighbors, to) end)
   end
-
-  defp add_neighbor(nil, new), do: {:add, MapSet.new([new])}
-  defp add_neighbor(current, new), do: {:update, MapSet.put(current, new)}
 end
