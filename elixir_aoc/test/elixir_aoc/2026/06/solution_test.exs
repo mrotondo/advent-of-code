@@ -1,6 +1,7 @@
 defmodule ElixirAoc.Y2026.D06Test do
   use ExUnit.Case, async: true
   alias ElixirAoc.Y2026.D06
+  alias ElixirAoc.Vector2
 
   test "find_center" do
     input = """
@@ -15,13 +16,12 @@ defmodule ElixirAoc.Y2026.D06Test do
 
     neighbor_map = D06.parse_neighbors(input)
     {coordinate_map, grid_size} = D06.assign_coordinates(neighbor_map)
-    coordinates_to_nodes_map = D06.invert_map(coordinate_map)
 
-    assert D06.find_center(coordinates_to_nodes_map, grid_size) == 6
+    assert D06.find_center(coordinate_map, grid_size) == 6
   end
 
-  test "part 2" do
-    _input = """
+  test "transform_coordinates" do
+    input = """
     7-8
     6-9,8
     1-4,6
@@ -31,7 +31,21 @@ defmodule ElixirAoc.Y2026.D06Test do
     8-3
     """
 
-    # assert D06.part_2() == {12, 22}
+    neighbor_map = D06.parse_neighbors(input)
+    {coordinate_map, grid_size} = D06.assign_coordinates(neighbor_map)
+
+    pins = %{
+      1 => %Vector2{x: 11, y: 20},
+      2 => %Vector2{x: 10, y: 22},
+      3 => %Vector2{x: 12, y: 20}
+    }
+
+    transformed_coordinate =
+      coordinate_map
+      |> D06.transform_coordinates(grid_size, pins)
+      |> Map.get(7)
+
+    assert transformed_coordinate == %Vector2{x: 12, y: 22}
   end
 
   test "corners" do

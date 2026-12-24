@@ -8,28 +8,89 @@ defmodule ElixirAoc.Y2026.D06 do
 
     neighbor_map = parse_neighbors(input)
     {coordinate_map, grid_size} = assign_coordinates(neighbor_map)
-    coordinates_to_nodes_map = invert_map(coordinate_map)
 
-    IO.puts("Part 1: #{part_1(coordinates_to_nodes_map, grid_size)}")
-    IO.puts("Part 2: #{part_2()}")
+    IO.puts("Part 1: #{part_1(coordinate_map, grid_size)}")
+    IO.puts("Part 2: #{inspect(part_2(coordinate_map, grid_size))}")
   end
 
-  def part_1(coordinates_to_nodes_map, grid_size) do
-    find_center(coordinates_to_nodes_map, grid_size)
+  def part_1(coordinate_map, grid_size) do
+    find_center(coordinate_map, grid_size)
   end
 
-  def part_2() do
-    _pins = %{
+  def part_2(coordinate_map, grid_size) do
+    pins = %{
       1 => %Vector2{x: 47, y: 30},
       2 => %Vector2{x: 29, y: 59},
       3 => %Vector2{x: 56, y: 35}
     }
 
-    :ok
+    transformed_coordinate_map = transform_coordinates(coordinate_map, grid_size, pins)
+    Map.fetch!(transformed_coordinate_map, 2026)
   end
 
-  def find_center(coordinates_to_nodes_map, grid_size) do
-    Map.fetch!(coordinates_to_nodes_map, %Vector2{
+  def transform_coordinates(coordinate_map, _grid_size, pins) do
+    [{p1, p1_coords}, {p2, p2_coords}, _] = pins |> Map.to_list()
+    first_to_second_pin_offset = Vector2.subtract(p2_coords, p1_coords)
+
+    o1_coords = Map.fetch!(coordinate_map, p1)
+    o2_coords = Map.fetch!(coordinate_map, p2)
+
+    first_to_second_original_offset = Vector2.subtract(o2_coords, o1_coords)
+
+    # Assume a square grid, which is the case in the test and real input
+    # This also means we only need the offset between the first and second pins to calculate the transform
+
+    # Wimp out and don't handle the case where we counted from the wrong side for x or y
+    # because it happens not to be the case for our input
+    # (Might need to do it for the test)
+
+    flip = abs(first_to_second_pin_offset.x) == abs(first_to_second_original_offset.y)
+
+    corrected_first_to_second_original_offset =
+      if flip do
+        %Vector2{x: first_to_second_original_offset.y, y: first_to_second_original_offset.x}
+      else
+        first_to_second_original_offset
+      end
+
+    x_coefficient = div(first_to_second_pin_offset.x, corrected_first_to_second_original_offset.x)
+    y_coefficient = div(first_to_second_pin_offset.y, corrected_first_to_second_original_offset.y)
+
+    flipped_o1_coords =
+      if flip do
+        %Vector2{x: o1_coords.y, y: o1_coords.x}
+      else
+        o1_coords
+      end
+
+    negated_o1_coords = %Vector2{
+      x: flipped_o1_coords.x * x_coefficient,
+      y: flipped_o1_coords.y * y_coefficient
+    }
+
+    translation = Vector2.subtract(p1_coords, negated_o1_coords)
+
+    Map.new(coordinate_map, fn {node, coordinates} ->
+      flipped_coordinates =
+        if flip do
+          %Vector2{x: coordinates.y, y: coordinates.x}
+        else
+          coordinates
+        end
+
+      negated_coordinates = %Vector2{
+        x: flipped_coordinates.x * x_coefficient,
+        y: flipped_coordinates.y * y_coefficient
+      }
+
+      translated_coordinates = Vector2.add(negated_coordinates, translation)
+
+      {node, translated_coordinates}
+    end)
+  end
+
+  def find_center(coordinate_map, grid_size) do
+    Map.fetch!(invert_map(coordinate_map), %Vector2{
       x: div(grid_size.x, 2),
       y: div(grid_size.y, 2)
     })

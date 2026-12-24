@@ -13,7 +13,7 @@ defmodule ElixirAoc.Vector2 do
 
   defimpl Inspect do
     def inspect(v, _opts) do
-      "#Vector2<#{v.x}, #{v.y}>"
+      "#Vector2<x: #{v.x}, y: #{v.y}>"
     end
   end
 end
