@@ -37,17 +37,21 @@ defmodule ElixirAoc.Y2026.D06 do
     original_matrix = Nx.tensor(original_coords) |> Nx.transpose()
     transform = Nx.dot(transformed_matrix, Nx.LinAlg.invert(original_matrix))
 
-    Map.new(coordinate_map, fn {node, {x, y}} ->
-      node_coords = Nx.tensor([x, y, 1])
+    {nodes, coords} = Enum.unzip(coordinate_map)
 
-      [tx, ty, 1] =
-        Nx.dot(transform, node_coords)
-        |> Nx.round()
-        |> Nx.as_type(:s32)
-        |> Nx.to_list()
+    transformed_coords =
+      coords
+      |> Enum.map(fn {x, y} -> [x, y, 1] end)
+      |> Nx.tensor()
+      # We transpose the transform and put the point vectors on the left
+      # instead of transposing (and then untransposing) the point vectors and using `then` to put them on the right
+      |> Nx.dot(Nx.transpose(transform))
+      |> Nx.round()
+      |> Nx.as_type(:s32)
+      |> Nx.to_list()
+      |> Enum.map(fn [x, y, 1] -> {x, y} end)
 
-      {node, {tx, ty}}
-    end)
+    Map.new(Enum.zip(nodes, transformed_coords))
   end
 
   def find_center(coordinate_map, {grid_width, grid_height}) do
@@ -94,25 +98,24 @@ defmodule ElixirAoc.Y2026.D06 do
       {{:value, node}, rest_of_queue} ->
         neighbors = Map.fetch!(neighbor_map, node)
 
-        {new_coordinate_map, new_node_queue} =
-          case only_node_without_coordinates(neighbors, coordinate_map) do
-            nil ->
-              # hit the far edge of the grid, nothing to enqueue
-              {coordinate_map, rest_of_queue}
+        case only_node_without_coordinates(neighbors, coordinate_map) do
+          nil ->
+            # hit the far edge of the grid, nothing to enqueue
+            sweep_edge_coordinates(
+              neighbor_map,
+              coordinate_map,
+              rest_of_queue,
+              coordinate_increment
+            )
 
-            next_node ->
-              {
-                add_neighbor_coordinates(coordinate_map, node, next_node, coordinate_increment),
-                :queue.in(next_node, rest_of_queue)
-              }
-          end
-
-        sweep_edge_coordinates(
-          neighbor_map,
-          new_coordinate_map,
-          new_node_queue,
-          coordinate_increment
-        )
+          next_node ->
+            sweep_edge_coordinates(
+              neighbor_map,
+              add_neighbor_coordinates(coordinate_map, node, next_node, coordinate_increment),
+              :queue.in(next_node, rest_of_queue),
+              coordinate_increment
+            )
+        end
     end
   end
 
