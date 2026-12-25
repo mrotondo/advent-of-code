@@ -38,11 +38,10 @@ defmodule ElixirAoc.Y2026.D06 do
     transform = Nx.dot(transformed_matrix, Nx.LinAlg.invert(original_matrix))
 
     Map.new(coordinate_map, fn {node, {x, y}} ->
-      node_coords = Nx.tensor([x, y, 1]) |> Nx.transpose()
+      node_coords = Nx.tensor([x, y, 1])
 
       [tx, ty, 1] =
         Nx.dot(transform, node_coords)
-        |> Nx.transpose()
         |> Nx.round()
         |> Nx.as_type(:s32)
         |> Nx.to_list()
@@ -174,13 +173,12 @@ defmodule ElixirAoc.Y2026.D06 do
   def parse_neighbors(input) do
     input
     |> String.split("\n", trim: true)
-    |> Enum.reduce(%{}, fn
-      line, neighbor_map ->
-        [node | neighbors] = line |> String.split(["-", ","]) |> Enum.map(&String.to_integer/1)
+    |> Enum.reduce(%{}, fn line, neighbor_map ->
+      [node | neighbors] = line |> String.split(["-", ","]) |> Enum.map(&String.to_integer/1)
 
-        Enum.reduce(neighbors, neighbor_map, fn neighbor, updated_neighbor_map ->
-          updated_neighbor_map |> connect(node, neighbor) |> connect(neighbor, node)
-        end)
+      Enum.reduce(neighbors, neighbor_map, fn neighbor, updated_neighbor_map ->
+        updated_neighbor_map |> connect(node, neighbor) |> connect(neighbor, node)
+      end)
     end)
   end
 
