@@ -123,13 +123,13 @@ defmodule ElixirAoc.Y2026.D06 do
     next_edge_node =
       neighbor_map
       |> Map.fetch!(current)
-      |> Enum.filter(fn neighbor -> MapSet.size(Map.fetch!(neighbor_map, neighbor)) in 2..3 end)
+      |> Enum.filter(fn neighbor -> degree(neighbor_map, neighbor) in 2..3 end)
       |> only_node_without_coordinates(coordinate_map)
 
     new_coordinate_map =
       add_neighbor_coordinates(coordinate_map, current, next_edge_node, coordinate_increment)
 
-    case MapSet.size(Map.fetch!(neighbor_map, next_edge_node)) do
+    case degree(neighbor_map, next_edge_node) do
       2 ->
         # reached a corner, stop & return the edge
         new_coordinate_map
@@ -171,6 +171,10 @@ defmodule ElixirAoc.Y2026.D06 do
     neighbor_map
     |> Map.filter(fn {_, neighbors} -> MapSet.size(neighbors) == 2 end)
     |> Map.keys()
+  end
+
+  defp degree(neighbor_map, node) do
+    MapSet.size(Map.fetch!(neighbor_map, node))
   end
 
   def parse_neighbors(input) do
