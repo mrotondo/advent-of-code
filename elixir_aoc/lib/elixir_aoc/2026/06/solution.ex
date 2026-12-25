@@ -10,82 +10,52 @@ defmodule ElixirAoc.Y2026.D06 do
     {coordinate_map, grid_size} = assign_coordinates(neighbor_map)
 
     IO.puts("Part 1: #{part_1(coordinate_map, grid_size)}")
-    IO.puts("Part 2: #{inspect(part_2(coordinate_map, grid_size))}")
+    IO.puts("Part 2: #{inspect(part_2(coordinate_map))}")
   end
 
   def part_1(coordinate_map, grid_size) do
     find_center(coordinate_map, grid_size)
   end
 
-  def part_2(coordinate_map, grid_size) do
+  def part_2(coordinate_map) do
     pins = %{
       1 => %Vector2{x: 47, y: 30},
       2 => %Vector2{x: 29, y: 59},
       3 => %Vector2{x: 56, y: 35}
     }
 
-    transformed_coordinate_map = transform_coordinates(coordinate_map, grid_size, pins)
+    transformed_coordinate_map = transform_coordinates(coordinate_map, pins)
     Map.fetch!(transformed_coordinate_map, 2026)
   end
 
-  def transform_coordinates(coordinate_map, _grid_size, pins) do
-    [{p1, p1_coords}, {p2, p2_coords}, _] = pins |> Map.to_list()
-    first_to_second_pin_offset = Vector2.subtract(p2_coords, p1_coords)
+  def transform_coordinates(coordinate_map, pins) do
+    {original_coords, transformed_coords} =
+      pins
+      |> Enum.map(fn {pinned_node, pinned_coords} ->
+        node_coords = Map.fetch!(coordinate_map, pinned_node)
 
-    o1_coords = Map.fetch!(coordinate_map, p1)
-    o2_coords = Map.fetch!(coordinate_map, p2)
+        {
+          [node_coords.x, node_coords.y, 1],
+          [pinned_coords.x, pinned_coords.y, 1]
+        }
+      end)
+      |> Enum.unzip()
 
-    first_to_second_original_offset = Vector2.subtract(o2_coords, o1_coords)
-
-    # Assume a square grid, which is the case in the test and real input
-    # This also means we only need the offset between the first and second pins to calculate the transform
-
-    # Wimp out and don't handle the case where we counted from the wrong side for x or y
-    # because it happens not to be the case for our input
-    # (Might need to do it for the test)
-
-    flip = abs(first_to_second_pin_offset.x) == abs(first_to_second_original_offset.y)
-
-    corrected_first_to_second_original_offset =
-      if flip do
-        %Vector2{x: first_to_second_original_offset.y, y: first_to_second_original_offset.x}
-      else
-        first_to_second_original_offset
-      end
-
-    x_coefficient = div(first_to_second_pin_offset.x, corrected_first_to_second_original_offset.x)
-    y_coefficient = div(first_to_second_pin_offset.y, corrected_first_to_second_original_offset.y)
-
-    flipped_o1_coords =
-      if flip do
-        %Vector2{x: o1_coords.y, y: o1_coords.x}
-      else
-        o1_coords
-      end
-
-    negated_o1_coords = %Vector2{
-      x: flipped_o1_coords.x * x_coefficient,
-      y: flipped_o1_coords.y * y_coefficient
-    }
-
-    translation = Vector2.subtract(p1_coords, negated_o1_coords)
+    transformed_matrix = Nx.tensor(transformed_coords) |> Nx.transpose()
+    original_matrix = Nx.tensor(original_coords) |> Nx.transpose()
+    transform = Nx.dot(transformed_matrix, Nx.LinAlg.invert(original_matrix))
 
     Map.new(coordinate_map, fn {node, coordinates} ->
-      flipped_coordinates =
-        if flip do
-          %Vector2{x: coordinates.y, y: coordinates.x}
-        else
-          coordinates
-        end
+      node_coords = Nx.tensor([coordinates.x, coordinates.y, 1]) |> Nx.transpose()
 
-      negated_coordinates = %Vector2{
-        x: flipped_coordinates.x * x_coefficient,
-        y: flipped_coordinates.y * y_coefficient
-      }
+      [x, y, 1] =
+        Nx.dot(transform, node_coords)
+        |> Nx.transpose()
+        |> Nx.round()
+        |> Nx.as_type(:s32)
+        |> Nx.to_list()
 
-      translated_coordinates = Vector2.add(negated_coordinates, translation)
-
-      {node, translated_coordinates}
+      {node, %Vector2{x: x, y: y}}
     end)
   end
 
@@ -102,7 +72,7 @@ defmodule ElixirAoc.Y2026.D06 do
 
   def assign_coordinates(neighbor_map) do
     [first_corner | _] = corners(neighbor_map)
-    [first_neighbor | _] = MapSet.to_list(Map.get(neighbor_map, first_corner))
+    [first_neighbor | _] = Map.fetch!(neighbor_map, first_corner) |> MapSet.to_list()
 
     seed_coordinate_map = %{
       first_corner => %Vector2{x: 0, y: 0},
@@ -168,7 +138,7 @@ defmodule ElixirAoc.Y2026.D06 do
     next_edge_node =
       neighbor_map
       |> Map.fetch!(current)
-      |> Enum.filter(fn neighbor -> MapSet.size(Map.get(neighbor_map, neighbor)) in 2..3 end)
+      |> Enum.filter(fn neighbor -> MapSet.size(Map.fetch!(neighbor_map, neighbor)) in 2..3 end)
       |> only_node_without_coordinates(coordinate_map)
 
     new_coordinate_map =

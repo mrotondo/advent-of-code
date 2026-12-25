@@ -22,7 +22,7 @@ defmodule ElixirAoc.Y2026.D06Test do
 
   test "transform_coordinates" do
     neighbor_map = D06.parse_neighbors(@input)
-    {coordinate_map, grid_size} = D06.assign_coordinates(neighbor_map)
+    {coordinate_map, _} = D06.assign_coordinates(neighbor_map)
 
     pins = %{
       1 => %Vector2{x: 11, y: 20},
@@ -32,7 +32,7 @@ defmodule ElixirAoc.Y2026.D06Test do
 
     transformed_coordinate =
       coordinate_map
-      |> D06.transform_coordinates(grid_size, pins)
+      |> D06.transform_coordinates(pins)
       |> Map.get(7)
 
     assert transformed_coordinate == %Vector2{x: 12, y: 22}
