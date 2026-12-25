@@ -18,11 +18,7 @@ defmodule ElixirAoc.Y2026.D06 do
   end
 
   def part_2(coordinate_map) do
-    pins = %{
-      1 => %Vector2{x: 47, y: 30},
-      2 => %Vector2{x: 29, y: 59},
-      3 => %Vector2{x: 56, y: 35}
-    }
+    pins = %{1 => {47, 30}, 2 => {29, 59}, 3 => {56, 35}}
 
     transformed_coordinate_map = transform_coordinates(coordinate_map, pins)
     Map.fetch!(transformed_coordinate_map, 2026)
@@ -31,13 +27,9 @@ defmodule ElixirAoc.Y2026.D06 do
   def transform_coordinates(coordinate_map, pins) do
     {original_coords, transformed_coords} =
       pins
-      |> Enum.map(fn {pinned_node, pinned_coords} ->
-        node_coords = Map.fetch!(coordinate_map, pinned_node)
-
-        {
-          [node_coords.x, node_coords.y, 1],
-          [pinned_coords.x, pinned_coords.y, 1]
-        }
+      |> Enum.map(fn {node, {tx, ty}} ->
+        {x, y} = Map.fetch!(coordinate_map, node)
+        {[x, y, 1], [tx, ty, 1]}
       end)
       |> Enum.unzip()
 
@@ -45,25 +37,22 @@ defmodule ElixirAoc.Y2026.D06 do
     original_matrix = Nx.tensor(original_coords) |> Nx.transpose()
     transform = Nx.dot(transformed_matrix, Nx.LinAlg.invert(original_matrix))
 
-    Map.new(coordinate_map, fn {node, coordinates} ->
-      node_coords = Nx.tensor([coordinates.x, coordinates.y, 1]) |> Nx.transpose()
+    Map.new(coordinate_map, fn {node, {x, y}} ->
+      node_coords = Nx.tensor([x, y, 1]) |> Nx.transpose()
 
-      [x, y, 1] =
+      [tx, ty, 1] =
         Nx.dot(transform, node_coords)
         |> Nx.transpose()
         |> Nx.round()
         |> Nx.as_type(:s32)
         |> Nx.to_list()
 
-      {node, %Vector2{x: x, y: y}}
+      {node, {tx, ty}}
     end)
   end
 
-  def find_center(coordinate_map, grid_size) do
-    Map.fetch!(invert_map(coordinate_map), %Vector2{
-      x: div(grid_size.x, 2),
-      y: div(grid_size.y, 2)
-    })
+  def find_center(coordinate_map, {grid_width, grid_height}) do
+    Map.fetch!(invert_map(coordinate_map), {div(grid_width, 2), div(grid_height, 2)})
   end
 
   def invert_map(map) do
@@ -74,29 +63,23 @@ defmodule ElixirAoc.Y2026.D06 do
     [first_corner | _] = corners(neighbor_map)
     [first_neighbor | _] = Map.fetch!(neighbor_map, first_corner) |> MapSet.to_list()
 
-    seed_coordinate_map = %{
-      first_corner => %Vector2{x: 0, y: 0},
-      first_neighbor => %Vector2{x: 0, y: 1}
-    }
+    seed_coordinate_map = %{first_corner => {0, 0}, first_neighbor => {0, 1}}
 
     first_edge_coordinate_map =
-      assign_edge_coordinates(neighbor_map, seed_coordinate_map, first_neighbor, %Vector2{
-        x: 0,
-        y: 1
-      })
+      assign_edge_coordinates(neighbor_map, seed_coordinate_map, first_neighbor, {0, 1})
 
     coordinate_map =
       sweep_edge_coordinates(
         neighbor_map,
         first_edge_coordinate_map,
         :queue.from_list(Map.keys(first_edge_coordinate_map)),
-        %Vector2{x: 1, y: 0}
+        {1, 0}
       )
 
     y_edge_length = map_size(first_edge_coordinate_map)
     x_edge_length = div(map_size(coordinate_map), y_edge_length)
 
-    {coordinate_map, %Vector2{x: x_edge_length, y: y_edge_length}}
+    {coordinate_map, {x_edge_length, y_edge_length}}
   end
 
   def sweep_edge_coordinates(

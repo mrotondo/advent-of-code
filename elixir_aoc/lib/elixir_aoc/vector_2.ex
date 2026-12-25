@@ -7,6 +7,10 @@ defmodule ElixirAoc.Vector2 do
     %Vector2{x: x1 + x2, y: y1 + y2}
   end
 
+  def add({x1, y1}, {x2, y2}) do
+    {x1 + x2, y1 + y2}
+  end
+
   def subtract(%Vector2{x: x1, y: y1}, %Vector2{x: x2, y: y2}) do
     %Vector2{x: x1 - x2, y: y1 - y2}
   end

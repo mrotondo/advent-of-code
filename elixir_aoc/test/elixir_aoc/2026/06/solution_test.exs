@@ -1,7 +1,6 @@
 defmodule ElixirAoc.Y2026.D06Test do
   use ExUnit.Case, async: true
   alias ElixirAoc.Y2026.D06
-  alias ElixirAoc.Vector2
 
   @input """
   7-8
@@ -24,18 +23,14 @@ defmodule ElixirAoc.Y2026.D06Test do
     neighbor_map = D06.parse_neighbors(@input)
     {coordinate_map, _} = D06.assign_coordinates(neighbor_map)
 
-    pins = %{
-      1 => %Vector2{x: 11, y: 20},
-      2 => %Vector2{x: 10, y: 22},
-      3 => %Vector2{x: 12, y: 20}
-    }
+    pins = %{1 => {11, 20}, 2 => {10, 22}, 3 => {12, 20}}
 
     transformed_coordinate =
       coordinate_map
       |> D06.transform_coordinates(pins)
       |> Map.get(7)
 
-    assert transformed_coordinate == %Vector2{x: 12, y: 22}
+    assert transformed_coordinate == {12, 22}
   end
 
   test "corners" do
