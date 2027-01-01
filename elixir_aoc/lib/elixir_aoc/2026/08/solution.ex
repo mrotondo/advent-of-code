@@ -12,19 +12,49 @@ defmodule ElixirAoc.Y2026.D08 do
   def part_1(input) do
     input
     |> parse()
-    |> generate_password(1)
+    |> generate_password()
   end
 
-  def part_2(_input) do
+  def part_2(input) do
+    {seed, start, length} = parse(input)
+    start = start + 100_000_000_000_000
+    generate_password({seed, start, length})
   end
 
-  def generate_password({acc, start, length}, n) do
-    if String.length(acc) > start + length do
-      String.slice(acc, start - 1, length)
+  def find_character(seed, i) do
+    if i < String.length(seed) do
+      String.at(seed, i)
     else
-      acc = acc <> String.reverse(String.slice(acc, n - 1, n))
-      generate_password({acc, start, length}, n + 1)
+      position_in_extension = i - String.length(seed)
+      n = triangular_numbers_to_reach(1 + position_in_extension)
+      start_of_containing_extension_segment = triangular_number(n - 1)
+
+      position_in_containing_extension_segment =
+        position_in_extension - start_of_containing_extension_segment
+
+      start_of_source_span = n - 1
+      end_of_source_span = start_of_source_span + n
+
+      position_in_source_span =
+        end_of_source_span - 1 - position_in_containing_extension_segment
+
+      find_character(seed, position_in_source_span)
     end
+  end
+
+  def triangular_number(n) do
+    trunc(n * (n + 1) / 2)
+  end
+
+  def triangular_numbers_to_reach(x) do
+    ceil((:math.sqrt(8 * x + 1) - 1) / 2)
+  end
+
+  def generate_password({seed, start, length}) do
+    for i <- (start - 1)..(start + length - 2) do
+      find_character(seed, i)
+    end
+    |> Enum.join()
   end
 
   def parse(input) do
