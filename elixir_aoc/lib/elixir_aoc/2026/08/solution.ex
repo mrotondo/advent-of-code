@@ -21,29 +21,27 @@ defmodule ElixirAoc.Y2026.D08 do
     generate_password({seed, start, length})
   end
 
+  def find_character(seed, i) when i < byte_size(seed), do: binary_part(seed, i, 1)
+
   def find_character(seed, i) do
-    if i < String.length(seed) do
-      String.at(seed, i)
-    else
-      position_in_extension = i - String.length(seed)
-      n = triangular_numbers_to_reach(1 + position_in_extension)
-      start_of_containing_extension_segment = triangular_number(n - 1)
+    position_in_extension = i - byte_size(seed)
+    n = triangular_numbers_to_reach(1 + position_in_extension)
+    start_of_containing_extension_segment = triangular_number(n - 1)
 
-      position_in_containing_extension_segment =
-        position_in_extension - start_of_containing_extension_segment
+    position_in_containing_extension_segment =
+      position_in_extension - start_of_containing_extension_segment
 
-      start_of_source_span = n - 1
-      end_of_source_span = start_of_source_span + n
+    start_of_source_span = n - 1
+    end_of_source_span = start_of_source_span + n
 
-      position_in_source_span =
-        end_of_source_span - 1 - position_in_containing_extension_segment
+    position_in_source_span =
+      end_of_source_span - 1 - position_in_containing_extension_segment
 
-      find_character(seed, position_in_source_span)
-    end
+    find_character(seed, position_in_source_span)
   end
 
   def triangular_number(n) do
-    trunc(n * (n + 1) / 2)
+    div(n * (n + 1), 2)
   end
 
   def triangular_numbers_to_reach(x) do
@@ -51,20 +49,15 @@ defmodule ElixirAoc.Y2026.D08 do
   end
 
   def generate_password({seed, start, length}) do
-    for i <- (start - 1)..(start + length - 2) do
-      find_character(seed, i)
-    end
-    |> Enum.join()
+    Enum.map_join((start - 1)..(start + length - 2), &find_character(seed, &1))
   end
 
   def parse(input) do
-    lines = String.split(input, "\n", trim: true)
-
     [
       "Seed: " <> seed,
       "Password start: " <> password_start,
       "Password length: " <> password_length
-    ] = lines
+    ] = String.split(input, "\n", trim: true)
 
     {seed, String.to_integer(password_start), String.to_integer(password_length)}
   end
